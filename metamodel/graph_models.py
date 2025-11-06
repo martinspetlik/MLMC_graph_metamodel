@@ -4,7 +4,7 @@ from spektral.layers import GlobalSumPool, GlobalMaxPool, GlobalAvgPool
 import tensorflow as tf
 from tensorflow import keras
 from tensorflow.keras import layers
-from mlmc.metamodel.custom_methods import abs_activation
+from metamodel.custom_methods import abs_activation
 from tensorflow.keras.layers.experimental import preprocessing
 
 

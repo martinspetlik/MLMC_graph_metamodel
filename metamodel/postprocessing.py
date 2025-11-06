@@ -11,7 +11,7 @@ import numpy as np
 from mlmc.sample_storage_hdf import SampleStorageHDF
 from mlmc.moments import Legendre, Monomial
 from mlmc.quantity.quantity import make_root_quantity
-from mlmc.metamodel.create_graph import extract_mesh_gmsh_io
+from metamodel.create_graph import extract_mesh_gmsh_io
 from mlmc.plot import plots
 
 

@@ -7,7 +7,7 @@ from mlmc.tool.hdf5 import HDF5
 from mlmc.sample_storage_hdf import SampleStorageHDF
 from mlmc.quantity.quantity import make_root_quantity
 from spektral.data import Graph
-from mlmc.metamodel.flow_dataset import FlowDataset
+from metamodel.flow_dataset import FlowDataset
 
 
 MESH = "/home/martin/Documents/metamodels/data/L1/test/01_cond_field/l_step_0.055_common_files/mesh.msh"

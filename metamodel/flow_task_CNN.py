@@ -1,5 +1,5 @@
 import tensorflow as tf
-from mlmc.metamodel.graph_models import cnn_model
+from metamodel.graph_models import cnn_model
 from tensorflow.keras.layers.experimental import preprocessing
 
 # Following 3 lines prevent "Failed to get convolution algorithm. This is probably because cuDNN failed to initialize"
@@ -16,15 +16,15 @@ from tensorflow.keras.metrics import mean_squared_error, kl_divergence
 from tensorflow.keras.callbacks import History
 from tensorflow.keras.optimizers import Adam
 from tensorflow.keras.regularizers import l2
-from mlmc.metamodel.postprocessing import analyze_results, plot_loss
+from metamodel.postprocessing import analyze_results, plot_loss
 from spektral.data import MixedLoader
-from mlmc.metamodel.flow_dataset import FlowDataset
+from metamodel.flow_dataset import FlowDataset
 from spektral.layers import GCNConv, GlobalSumPool, ChebConv, GraphSageConv, ARMAConv, GATConv, APPNPConv, GINConv
 from spektral.utils.sparse import sp_matrix_to_sp_tensor
 from tensorflow.keras.layers.experimental import preprocessing
-from mlmc.metamodel.custom_methods import abs_activation
+from metamodel.custom_methods import abs_activation
 
-from mlmc.metamodel.graph_models import Net1
+from metamodel.graph_models import Net1
 
 
 

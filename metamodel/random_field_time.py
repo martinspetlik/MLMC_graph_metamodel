@@ -2,8 +2,8 @@ import time
 import numpy as np
 from mlmc.tool import gmsh_io
 from mlmc.tool.flow_mc import FlowSim, create_corr_field
-from mlmc.tool.flow_mc_2 import FlowSimProcConc
-from mlmc.tool.flow_mc_2 import create_corr_field as conc_create_corr_fields
+from metamodel.flow_mc_2 import FlowSimProcConc
+from metamodel.flow_mc_2 import create_corr_field as conc_create_corr_fields
 import gstools
 from mlmc.random import correlated_field as cf
 

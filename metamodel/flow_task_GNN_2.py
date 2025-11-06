@@ -12,17 +12,17 @@ from tensorflow.keras.metrics import mean_squared_error, kl_divergence
 from tensorflow.keras.callbacks import History
 from tensorflow.keras.optimizers import Adam
 from tensorflow.keras.regularizers import l2
-from mlmc.metamodel.postprocessing import analyze_results, plot_loss, estimate_density
+from metamodel.postprocessing import analyze_results, plot_loss, estimate_density
 from spektral.data import MixedLoader
-from mlmc.metamodel.flow_dataset import FlowDataset
+from metamodel.flow_dataset import FlowDataset
 from spektral.layers import GCNConv, GlobalSumPool, ChebConv, GraphSageConv, ARMAConv, GATConv, APPNPConv, GINConv
 from spektral.utils.sparse import sp_matrix_to_sp_tensor
 from tensorflow.keras.layers.experimental import preprocessing
 import copy
-from mlmc.metamodel.custom_methods import abs_activation, var_loss_function
+from metamodel.custom_methods import abs_activation, var_loss_function
 import keras.backend as K
 
-from mlmc.metamodel.graph_models import Net1
+from metamodel.graph_models import Net1
 tf.compat.v1.logging.set_verbosity(tf.compat.v1.logging.ERROR)
 
 

@@ -10,10 +10,10 @@ import glob
 import copy
 import pickle
 #os.environ["CUDA_VISIBLE_DEVICES"] = "-1"  # Run on CPU only
-from mlmc.metamodel.flow_dataset import FlowDataset
-from mlmc.metamodel.create_graph import graph_creator
-from mlmc.moments import Legendre_tf, Monomial
-from mlmc.metamodel.random_field_time import corr_field_sample_time
+from metamodel.flow_dataset import FlowDataset
+from metamodel.create_graph import graph_creator
+from mlmc.moments import Legendre, Monomial
+from metamodel.random_field_time import corr_field_sample_time
 from mlmc.plot import plots
 import matplotlib.pyplot as plt
 # Make numpy printouts easier to read.
@@ -24,12 +24,12 @@ import tensorflow as tf
 from tensorflow import keras
 from scipy.stats import ks_2samp
 import sklearn.model_selection
-from mlmc.metamodel.custom_methods import abs_activation, MSE_moments
-from mlmc.metamodel.postprocessing import analyze_results, plot_loss, estimate_density, process_mlmc, plot_progress, plot_learning_rate
-from mlmc.metamodel.flow_task_NN import DNN
-from mlmc.metamodel.flow_task_CNN import CNN
+from metamodel.custom_methods import abs_activation, MSE_moments
+from metamodel.postprocessing import analyze_results, plot_loss, estimate_density, process_mlmc, plot_progress, plot_learning_rate
+from metamodel.flow_task_NN import DNN
+from metamodel.flow_task_CNN import CNN
 import keras.backend as K
-from mlmc.metamodel.flow_task_GNN_2 import GNN
+from metamodel.flow_task_GNN_2 import GNN
 from tensorflow.keras.losses import MeanSquaredError
 from spektral.data import MixedLoader
 from spektral.utils.sparse import sp_matrix_to_sp_tensor
@@ -1721,48 +1721,6 @@ def run_GNN(config, stats=True, train=True, log=False, index=0):
     print("len data tr ", len(data_tr))
     print("len data va ", len(data_va))
     print("len data te ", len(data_te))
-
-    # #############################
-    # #### OLD version
-    # #############################
-    # # Load data
-    # data = FlowDataset(output_dir=config['output_dir'], level=config['level'], log=log, config=config, index=seed)
-    # data = data#[:10000]
-    #
-    # # Dataset preprocess config
-    # config['dataset_config'] = data._dataset_config
-    #
-    # #print("len data ", len(data))
-    # #data.shuffle(seed=seed)
-    # preprocess_time = time.process_time() - preprocess_start_time
-    # #print("preproces time ", preprocess_time)
-    # preprocess_time = preprocess_time + graph_creation_time
-    # #print("total preprocess time ", preprocess_time)
-    #
-    # learning_time_start = time.process_time()
-    # data.a = config['conv_layer'].preprocess(data.a)
-    # data.a = sp_matrix_to_sp_tensor(data.a)
-    # #train_data_len = int(len(data) * 0.8)
-    # train_data_len = config['n_train_samples']
-    # # Train/valid/test split
-    # #print("train data len ", train_data_len)
-    #
-    # if not train:
-    #     data_tr = data
-    #     data_te = data
-    # else:
-    #     #data_tr = data[seed*train_data_len: seed*train_data_len + train_data_len]
-    #     data_tr = data.get_train_data(seed, train_data_len)
-    #     #print("data tr ", data_tr)
-    #     data_te = data.get_test_data(seed, train_data_len)
-    # #data_tr, data_te = data[:train_data_len], data[train_data_len:]
-    #
-    # #np.random.shuffle(data_tr)
-    # val_data_len = int(len(data_tr) * config['val_samples_ratio'])
-    # #print("val data len ", val_data_len)
-    # #data_tr, data_va = data_tr.split_val_train(val_data_len)
-    # data_tr, data_va = data_tr[:-val_data_len], data_tr[-val_data_len:]
-
 
     ###########################################
     ###########################################

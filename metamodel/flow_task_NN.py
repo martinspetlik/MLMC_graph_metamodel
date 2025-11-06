@@ -2,7 +2,7 @@ import tensorflow as tf
 import numpy as np
 from tensorflow.keras.metrics import mean_squared_error, kl_divergence
 from tensorflow.keras.layers.experimental import preprocessing
-from mlmc.metamodel.graph_models import dnn_model
+from metamodel.graph_models import dnn_model
 from tensorflow import keras
 from tensorflow.keras import layers
 from tensorflow.keras.layers.experimental import preprocessing

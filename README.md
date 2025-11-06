@@ -1,13 +1,13 @@
 # 🧩 MLMC with Graph Metamodel
 
 > **Status:** This repository is **no longer actively maintained**.
-> It is preserved for **reference purposes only**, demonstrating the use of **graph neural network (GNN)** surrogates (metamodels) and their incorporation within the **Multilevel Monte Carlo (MLMC)** framework.
+> It is preserved for **reference purposes only**, demonstrating the use of **graph neural network (GNN)** surrogates (metamodels) that were further used within the **Multilevel Monte Carlo (MLMC)** framework.
 
 ---
 
 ## 📘 Overview
 
-This project explores how **graph-based neural surrogates** can be integrated into MLMC simulations to accelerate uncertainty quantification workflows.  
+This project explores how **graph-based neural surrogates** where designed and trained.
 The implementation is built using **TensorFlow** and **Spektral** libraries.
 
 ---

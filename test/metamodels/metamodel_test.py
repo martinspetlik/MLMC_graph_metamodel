@@ -1,18 +1,17 @@
 import os
 import numpy as np
 import warnings
-os.environ["CUDA_VISIBLE_DEVICES"] = "-1"  # Run on CPU only
 import sys
 import shutil
 import subprocess
-from mlmc.metamodel.analyze_nn import run_GNN, run_SVR, statistics, analyze_statistics, process_results
-from mlmc.moments import Legendre_tf, Monomial
+from metamodel.analyze_nn import run_GNN, run_SVR, statistics, analyze_statistics, process_results
+from mlmc.moments import Legendre, Monomial
 
-from mlmc.metamodel.flow_task_GNN_2 import GNN
+from metamodel.flow_task_GNN_2 import GNN
 from spektral.layers import GCNConv, GlobalSumPool, ChebConv, GraphSageConv, ARMAConv, GATConv, APPNPConv, GINConv, GeneralConv
-from mlmc.metamodel.own_cheb_conv import OwnChebConv
+from metamodel.own_cheb_conv import OwnChebConv
 from tensorflow.keras.losses import MeanSquaredError, KLDivergence, MeanAbsoluteError
-from mlmc.metamodel.custom_methods import abs_activation, MSE_moments
+from metamodel.custom_methods import abs_activation, MSE_moments
 from tensorflow.keras import Model
 from tensorflow.keras.models import Sequential
 from tensorflow.keras.layers import Dense
@@ -22,6 +21,9 @@ import tensorflow as tf
 from mlmc.plot import plots
 from tensorflow.keras.layers.experimental import preprocessing
 warnings.filterwarnings("ignore", category=DeprecationWarning)
+
+
+#os.environ["CUDA_VISIBLE_DEVICES"] = "-1"  # Run on CPU only
 
 
 def get_gnn():
@@ -324,184 +326,6 @@ def get_config(data_dir, case=0):
            replace_level, nn_level, mlmc_hdf_path, feature_names
 
 
-# def plot_results_corr_length():
-#     cl_all = {"cl_0_001_s_1": 0.001, "cl_0_01_s_1": 0.01, "cl_0_1_s_1": 0.1, "cl_1_s_1": 1, "cl_10_s_1": 10}
-#
-#     # cl_all = {"cl_0_001_s_1": 0.001, "cl_10_s_1": 1}
-#     #
-#     cl_all = {"cl_0_001_s_1": 0.001}
-#
-#     tr_MSE = {}
-#     te_MSE = {}
-#     tr_RSE = {}
-#     te_RSE = {}
-#
-#     for cl_dir, cl in cl_all.items():
-#         data_dir = "/home/martin/Documents/metamodels/data/mesh_size/"
-#         level = 3
-#         nn_level = 0
-#         replace_level = False
-#         # mesh = os.path.join(data_dir, "l_step_1.0_common_files/mesh.msh".format(cl)) #L1, 7s
-#         # mesh = os.path.join(data_dir, "l_step_0.27232698153315_common_files/mesh.msh".format(cl)) #L2 10.5 s
-#         mesh = os.path.join(data_dir, "l_step_0.07416198487095663_common_files/mesh.msh".format(cl_dir))  # L3 12s
-#         # mesh = os.path.join(data_dir, "l_step_0.020196309484414757_common_files/mesh.msh".format(cl)) #L4  22s
-#         # mesh = os.path.join(data_dir, "l_step_0.0055_common_files/mesh.msh".format(cl)) #L5
-#         output_dir = os.path.join(data_dir, "{}/L1_{}/test/01_cond_field/output/".format(cl_dir, level))
-#         hdf_path = os.path.join(data_dir, "{}/L1_{}/mlmc_1.hdf5".format(cl_dir, level))
-#         mlmc_hdf_path = os.path.join(data_dir, "{}/mlmc_hdf/L1_{}/mlmc_1.hdf5".format(cl_dir, level))
-#         save_path = os.path.join(data_dir, "{}".format(cl_dir))
-#         l_0_output_dir = os.path.join(data_dir, "{}/L0_MC/L1_{}/test/01_cond_field/output/".format(cl_dir, level))
-#         l_0_hdf_path = os.path.join(data_dir, "{}/L0_MC/L1_{}/mlmc_1.hdf5".format(cl_dir, level))
-#         sampling_info_path = os.path.join(data_dir, "{}/sampling_info".format(cl_dir))
-#         ref_mlmc_file = os.path.join(data_dir, "{}/L1_benchmark/mlmc_1.hdf5".format(cl_dir))
-#
-#         machine_learning_model = ("mesh_L3_log_15k", run_GNN, False)
-#
-#         gnn, conv_layer, corr_field_config, model_config = get_gnn()
-#
-#         save_path = os.path.join(save_path, machine_learning_model[0])
-#
-#         print("save path ", save_path)
-#         graph_creation_time = 28  # 22#159#0#159#66
-#
-#         config = {'machine_learning_model': machine_learning_model,
-#                   'save_path': save_path,
-#                   'sampling_info_path': sampling_info_path,
-#                   'output_dir': output_dir,
-#                   'nn_hdf_path': hdf_path,
-#                   'mlmc_hdf_path': mlmc_hdf_path,
-#                   'mesh': mesh,
-#                   'l_0_output_dir': l_0_output_dir,
-#                   'l_0_hdf_path': l_0_hdf_path,
-#                   'ref_mlmc_file': ref_mlmc_file,
-#                   'level': nn_level,
-#                   'conv_layer': conv_layer,
-#                   'gnn': gnn,
-#                   'model_config': model_config,
-#                   'replace_level': replace_level,
-#                   'corr_field_config': corr_field_config,
-#                   'n_train_samples': 2000,
-#                   'val_samples_ratio': 0.3,
-#                   'batch_size': 200,
-#                   'epochs': 2000,
-#                   'learning_rate': 0.01,
-#                   'graph_creation_time': graph_creation_time,
-#                   'save_model': False,
-#                   'loss_params': {'moments_class': Legendre_tf, "max_moments": 20, 'loss_max': 0.5, 'quantile': 1e-3}
-#                   }
-#
-#         train_MSE, test_MSE, train_RSE, test_RSE = analyze_statistics(config)
-#
-#         tr_MSE[cl] = np.mean(train_MSE)
-#         te_MSE[cl] = np.mean(test_MSE)
-#         tr_RSE[cl] = np.mean(train_RSE)
-#         te_RSE[cl] = np.mean(test_RSE)
-#
-#
-#     plt_cl = plots.CorrLength()
-#     plt_cl.add_mse_test(te_MSE)
-#     plt_cl.add_mse_train(tr_MSE)
-#
-#     plt_cl.show(None)
-#     plt_cl.show("corr_length_mse")
-#
-#     plt_cl = plots.CorrLength()
-#     plt_cl.add_mse_test(te_RSE)
-#     plt_cl.add_mse_train(tr_RSE)
-#
-#     plt_cl.show(None)
-#     plt_cl.show("corr_length_mse")
-
-
-# def plot_results_corr_length():
-#     cl_all = {"cl_0_001_s_1": 0.001, "cl_0_01_s_1": 0.01, "cl_0_1_s_1": 0.1, "cl_1_s_1": 1, "cl_10_s_1": 10}
-#
-#     # cl_all = {"cl_0_001_s_1": 0.001, "cl_10_s_1": 1}
-#     #
-#     cl_all = {"cl_0_001_s_1": 0.001}
-#
-#     tr_MSE = {}
-#     te_MSE = {}
-#     tr_RSE = {}
-#     te_RSE = {}
-#
-#     for cl_dir, cl in cl_all.items():
-#         data_dir = "/home/martin/Documents/metamodels/data/mesh_size/"
-#         level = 3
-#         nn_level = 0
-#         replace_level = False
-#         # mesh = os.path.join(data_dir, "l_step_1.0_common_files/mesh.msh".format(cl)) #L1, 7s
-#         # mesh = os.path.join(data_dir, "l_step_0.27232698153315_common_files/mesh.msh".format(cl)) #L2 10.5 s
-#         mesh = os.path.join(data_dir, "l_step_0.07416198487095663_common_files/mesh.msh".format(cl_dir))  # L3 12s
-#         # mesh = os.path.join(data_dir, "l_step_0.020196309484414757_common_files/mesh.msh".format(cl)) #L4  22s
-#         # mesh = os.path.join(data_dir, "l_step_0.0055_common_files/mesh.msh".format(cl)) #L5
-#         output_dir = os.path.join(data_dir, "{}/L1_{}/test/01_cond_field/output/".format(cl_dir, level))
-#         hdf_path = os.path.join(data_dir, "{}/L1_{}/mlmc_1.hdf5".format(cl_dir, level))
-#         mlmc_hdf_path = os.path.join(data_dir, "{}/mlmc_hdf/L1_{}/mlmc_1.hdf5".format(cl_dir, level))
-#         save_path = os.path.join(data_dir, "{}".format(cl_dir))
-#         l_0_output_dir = os.path.join(data_dir, "{}/L0_MC/L1_{}/test/01_cond_field/output/".format(cl_dir, level))
-#         l_0_hdf_path = os.path.join(data_dir, "{}/L0_MC/L1_{}/mlmc_1.hdf5".format(cl_dir, level))
-#         sampling_info_path = os.path.join(data_dir, "{}/sampling_info".format(cl_dir))
-#         ref_mlmc_file = os.path.join(data_dir, "{}/L1_benchmark/mlmc_1.hdf5".format(cl_dir))
-#
-#         machine_learning_model = ("mesh_L3_log_15k", run_GNN, False)
-#
-#         gnn, conv_layer, corr_field_config, model_config = get_gnn()
-#
-#         save_path = os.path.join(save_path, machine_learning_model[0])
-#
-#         print("save path ", save_path)
-#         graph_creation_time = 25 # 22#159#0#159#66
-#
-#         config = {'machine_learning_model': machine_learning_model,
-#                   'save_path': save_path,
-#                   'sampling_info_path': sampling_info_path,
-#                   'output_dir': output_dir,
-#                   'nn_hdf_path': hdf_path,
-#                   'mlmc_hdf_path': mlmc_hdf_path,
-#                   'mesh': mesh,
-#                   'l_0_output_dir': l_0_output_dir,
-#                   'l_0_hdf_path': l_0_hdf_path,
-#                   'ref_mlmc_file': ref_mlmc_file,
-#                   'level': nn_level,
-#                   'conv_layer': conv_layer,
-#                   'gnn': gnn,
-#                   'model_config': model_config,
-#                   'replace_level': replace_level,
-#                   'corr_field_config': corr_field_config,
-#                   'n_train_samples': 2000,
-#                   'val_samples_ratio': 0.3,
-#                   'batch_size': 200,
-#                   'epochs': 2000,
-#                   'learning_rate': 0.01,
-#                   'graph_creation_time': graph_creation_time,
-#                   'save_model': False,
-#                   'loss_params': {'moments_class': Legendre_tf, "max_moments": 20, 'loss_max': 0.5, 'quantile': 1e-3}
-#                   }
-#
-#         train_MSE, test_MSE, train_RSE, test_RSE = analyze_statistics(config)
-#
-#         tr_MSE[cl] = np.mean(train_MSE)
-#         te_MSE[cl] = np.mean(test_MSE)
-#         tr_RSE[cl] = np.mean(train_RSE)
-#         te_RSE[cl] = np.mean(test_RSE)
-#
-#
-#     plt_cl = plots.CorrLength()
-#     plt_cl.add_mse_test(te_MSE)
-#     plt_cl.add_mse_train(tr_MSE)
-#
-#     plt_cl.show(None)
-#     plt_cl.show("corr_length_mse")
-#
-#     plt_cl = plots.CorrLength()
-#     plt_cl.add_mse_test(te_RSE)
-#     plt_cl.add_mse_train(tr_RSE)
-#
-#     plt_cl.show(None)
-#     plt_cl.show("corr_length_mse")
-
-
 def get_arguments(arguments):
     """
     Getting arguments from console
@@ -525,49 +349,8 @@ if __name__ == "__main__":
     output_dir, hdf_path, l_0_output_dir, l_0_hdf_path, save_path, mesh, sampling_info_path, ref_mlmc_file,\
     replace_level, nn_level, mlmc_hdf_path, feature_names = get_config(data_dir, case)
 
-    # plot_results_corr_length()
-    # exit()
-
-    # if os.path.exists(os.path.join(work_dir, "mlmc_{}.hdf5".format(nn_level + 1))):
-    #     l_0_hdf_path = os.path.join(work_dir, "mlmc_{}.hdf5".format(nn_level + 1))
-    #     hdf_path = os.path.join(work_dir, "mlmc_5.hdf5")
-    #     ref_mlmc_file = os.path.join(work_dir, "benchmark_mlmc_1.hdf5")
-
-
-    # import cProfile
-    # import pstats
-    # pr = cProfile.Profile()
-    # pr.enable()
-    #gnn, conv_layer, corr_field_config = get_gnn()
-    #
-    # my_result = run_GNN(output_dir, hdf_path, l_0_output_dir, l_0_hdf_path, save_path, mesh, level=nn_level, log=True, conv_layer=conv_layer)
-    #
-    # pr.disable()
-    # ps = pstats.Stats(pr).sort_stats('cumtime')
-    # ps.print_stats()
-
-    #run_SVR(output_dir, hdf_path, l_0_output_dir, l_0_hdf_path, save_path, mesh, sampling_info_path, ref_mlmc_file, level=nn_level, log=True, conv_layer=conv_layer)  # , gnn=gnn)
-
-    #run_GNN(output_dir, hdf_path, l_0_output_dir, l_0_hdf_path, save_path, mesh, level=nn_level, log=True)  # , gnn=gnn)
-    #run_CNN(output_dir, hdf_path, l_0_output_dir, l_0_hdf_path, save_path, mesh, level=nn_level, log=True)  # , gnn=gnn)
-    #process_results(hdf_path, sampling_info_path, ref_mlmc_file, save_path, nn_level, replace_level)
-
-    # Graph creation time for cl_0_1_s_1 case 1 = 100 s
-
-    # gnn, conv_layer, corr_field_config = get_gnn()
-    # # # # #run_GNN(output_dir, hdf_path, l_0_output_dir, l_0_hdf_path, save_path, mesh, model=GCN, level=nn_level, log=True) # CGN model leads to constant value
-    # # # # #run_GNN(output_dir, hdf_path, l_0_output_dir, l_0_hdf_path, save_path, mesh, level=nn_level, log=True, gnn=gnn, conv_layer=conv_layer)
-    # run_GNN(output_dir, hdf_path, l_0_output_dir, l_0_hdf_path, save_path, mesh, sampling_info_path, ref_mlmc_file,
-    #            level=nn_level, log=True, conv_layer=conv_layer, gnn=gnn, corr_field_config=corr_field_config, graph_creation_time=100)
-    # process_results(hdf_path, sampling_info_path, ref_mlmc_file, save_path, nn_level, replace_level)
-    #
 
     gnn, conv_layer, corr_field_config, model_config = get_gnn()
-
-    # print("gnn ", gnn)
-    #print("conv layer ", conv_layer)
-
-    #machine_learning_model = ("L2_test", run_GNN, False)
 
     machine_learning_model = ("ChC8L3_log", run_GNN, False)
     #machine_learning_model = ("ChC8L2_log", run_GNN, False)
